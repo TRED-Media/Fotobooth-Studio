@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type EventConfig, type EventT, type Frame } from "../api";
 import { t } from "../i18n/vi";
-import { Field, FramePreview, Icon, Num, Sheet, StatusDot, Toggle } from "../components/ui";
+import { Field, PageHead, FramePreview, Icon, Num, Sheet, StatusDot, Toggle } from "../components/ui";
 import { errText, useApp } from "../store";
 
 export default function Events({ go, sub }: { go: (r: string) => void; sub?: string }) {
@@ -20,10 +20,10 @@ export default function Events({ go, sub }: { go: (r: string) => void; sub?: str
   }
   return (
     <div className="page">
-      <div className="page-head"><h1>{t.events.title}</h1>
+      <PageHead eyebrow="VẬN HÀNH SỰ KIỆN" title={t.events.title} sub="Tạo, kích hoạt và quản lý sự kiện" extra={
         <div className="row">
           <label className="btn" style={{ cursor: "pointer" }}><Icon name="download" /> {t.events.import}<input type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} /></label>
-          <button className="btn btn-primary" onClick={() => go("events/new")}><Icon name="plus" /> {t.events.new}</button></div></div>
+          <button className="btn btn-primary" onClick={() => go("events/new")}><Icon name="plus" /> {t.events.new}</button></div>} />
       {loaded && list.length === 0 && <div className="card"><p className="muted">{t.events.empty}</p></div>}
       <div className="grid-auto">
         {list.map((ev) => (

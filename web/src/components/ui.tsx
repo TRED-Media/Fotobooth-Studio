@@ -5,6 +5,25 @@ import { isDemo, withToken } from "../api";
 import { demoLiveFrame } from "../demo";
 
 const P: Record<string, string> = {
+  bell: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4",
+  chevron: "M6 9l6 6 6-6", chevronr: "M9 6l6 6-6 6",
+  layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5",
+  disk: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6",
+  aperture: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3l4 7M20 9l-8 1M18 18l-4-7M9 20l3-9M4 15l8-4M6 6l6 5",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  activity: "M3 12h4l3-8 4 16 3-8h4",
+  steth: "M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-2M20 11a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",
+  video: "M3 7h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3zM16 10l5-3v10l-5-3z",
+  timer: "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2 2M9 2h6",
+  sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M10 10v4M16 16v4",
+  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  calendar2: "M7 2v3M17 2v3M3 8h18M5 5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+  edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+  clapper: "M3 9h18v11H3zM3 9l2-5 4 1-2 4M9 5l4 1-2 4M13 6l4 1-2 4M17 7l3 1",
+  gamepad: "M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.3 2l-1-1.4H9.3l-1 1.4A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 11.5h.01M18 13h.01",
   wifi: "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M2 9a15 15 0 0 1 20 0",
   home: "M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
   calendar: "M7 2v3M17 2v3M3 8h18M5 5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
@@ -26,6 +45,31 @@ export function Icon({ name, size = 24 }: { name: string; size?: number }) {
       <path d={P[name] ?? P.check} />
     </svg>
   );
+}
+
+export function PageHead({ eyebrow, title, sub, extra }: { eyebrow?: string; title: string; sub?: string; extra?: ReactNode }) {
+  const role = useApp((x) => x.role); const logout = useApp((x) => x.logout);
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="ph">
+      <div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{sub && <p className="sub">{sub}</p>}</div>
+      <div className="ph-tools" style={{ position: "relative" }}>
+        {extra}
+        <button className="icon-btn" aria-label="Thông báo" onClick={() => useApp.getState().toast("Chưa có thông báo mới", "info")}><Icon name="bell" /></button>
+        <button className="chip-acct" onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
+          <span className="av"><Icon name="camera" size={20} /></span><span>Fotobooth.vn</span><Icon name="chevron" size={18} />
+        </button>
+        {open && <div className="card menu" role="menu">
+          <div className="muted small" style={{ padding: ".3rem .6rem" }}>{role ? t.settings.role[role] : ""}</div>
+          <button className="btn btn-ghost" role="menuitem" style={{ justifyContent: "flex-start" }} onClick={() => { logout(); location.hash = ""; }}><Icon name="logout" size={20} /> {t.login.logout}</button>
+        </div>}
+      </div>
+    </header>
+  );
+}
+
+export function BrandMark({ size = 44 }: { size?: number }) {
+  return <span className="av" style={{ width: size, height: size, borderRadius: size * 0.28, display: "grid", placeItems: "center", background: "var(--gold-grad)", color: "var(--accent-ink)", boxShadow: "0 8px 24px -10px #f1c978" }}><Icon name="camera" size={size * 0.62} /></span>;
 }
 
 export function Toasts() {

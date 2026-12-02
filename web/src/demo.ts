@@ -33,7 +33,7 @@ function scene(w: number, h: number, label: string, t = Date.now() / 1000): HTML
     g.fillStyle = shirt as string; g.beginPath(); g.roundRect(x - r * 1.5, h * 0.42, r * 3, h * 0.53, r * 0.6); g.fill();
     g.fillStyle = skin as string; g.beginPath(); g.arc(x, h * 0.3, r, 0, Math.PI * 2); g.fill();
   });
-  const fs = Math.max(14, w / 28); g.fillStyle = "#000"; g.fillRect(0, 0, w, fs * 2); g.fillStyle = "#ffc800"; g.font = `700 ${fs}px "Be Vietnam Pro", sans-serif`; g.textBaseline = "top"; g.fillText(label, fs / 2, fs / 2);
+  const fs = Math.max(14, w / 28); if (label) { g.fillStyle = "#000"; g.fillRect(0, 0, w, fs * 2); g.fillStyle = "#ffc800"; g.font = `700 ${fs}px "Be Vietnam Pro", sans-serif`; g.textBaseline = "top"; g.fillText(label, fs / 2, fs / 2); }
   return c;
 }
 const toBlobUrl = (c: HTMLCanvasElement, q = 0.9) => new Promise<string>((res) => c.toBlob((b) => res(URL.createObjectURL(b!)), "image/jpeg", q));
@@ -52,7 +52,7 @@ async function renderFrame(def: any, photos: HTMLCanvasElement[], vars: Record<s
 }
 
 export function demoLiveFrame(canvas: HTMLCanvasElement) {
-  const s = scene(canvas.width, canvas.height, "CHẾ ĐỘ TRÌNH DIỄN · Xem trực tiếp"); canvas.getContext("2d")!.drawImage(s, 0, 0);
+  const s = scene(canvas.width, canvas.height, ""); canvas.getContext("2d")!.drawImage(s, 0, 0);
 }
 export function demoQrDataUrl(data: string): string {
   const q = QRCode.create(data, { errorCorrectionLevel: "M" }); const n = q.modules.size, k = 8, m = 2; const c = document.createElement("canvas"); c.width = c.height = (n + m * 2) * k;

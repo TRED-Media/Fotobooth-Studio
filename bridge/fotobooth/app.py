@@ -238,7 +238,7 @@ def create_app(settings: Settings | None = None, camera=None, printer=None) -> F
     # ---------- public ----------
     @app.get(f"{api}/health")
     def health():
-        return {"ok": True, "version": __version__, "api": API_VERSION, "time": time.time(),
+        return {"ok": True, "version": __version__, "api": API_VERSION, "time": time.time(), "uptime_s": int(time.time() - ctx.started),
                 "schema": ctx.db.schema_version()}
 
     @app.get(f"{api}/net")

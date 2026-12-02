@@ -64,7 +64,7 @@ const fails = []; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await page.getByRole("heading", { name: "Trang chủ" }).waitFor();
   ok(true, "thoát kiosk bằng PIN");
   await page.waitForTimeout(800);
-  const stats = await page.locator(".stat b").allTextContents();
+  const stats = await page.locator(".stat-card .num, .dev-card b").allTextContents();
   console.log("stats:", stats.join(" | "));
   await page.screenshot({ path: `${OUT}/10_home_after.png` });
   await page.getByRole("button", { name: /^Thư viện ảnh/ }).click(); await page.waitForTimeout(600);
@@ -73,6 +73,12 @@ const fails = []; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m
   await page.screenshot({ path: `${OUT}/12_settings.png`, fullPage: false });
   await page.getByRole("button", { name: /^Chụp & Quay/ }).click(); await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/13_capture.png` });
+  // chụp thật từ màn Chụp & Quay (phiên chạy thử): đếm ngược → chụp → ghép khung → ảnh vừa chụp
+  const before = await page.locator(".strip img").count();
+  await page.getByRole("button", { name: /^Chụp ảnh$/ }).last().click();
+  await page.getByText(/Đã chụp xong/).waitFor({ timeout: 30000 });
+  ok(await page.locator(".strip img").count() > before, "Chụp ảnh từ màn Chụp & Quay → ảnh xuất hiện trong dải ảnh vừa chụp");
+  await page.screenshot({ path: `${OUT}/13b_capture_after.png` });
 
   ok(errors.filter((e) => !/liveview|ERR_ABORTED/.test(e)).length === 0, "không có lỗi console/JS: " + JSON.stringify(errors.slice(0, 3)));
   await browser.close();

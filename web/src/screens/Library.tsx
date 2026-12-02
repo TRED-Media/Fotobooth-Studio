@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, withToken, type EventT, type Session } from "../api";
 import { t } from "../i18n/vi";
-import { Field, Icon, Numpad, Sheet, fmtTime } from "../components/ui";
+import { Field, Icon, PageHead, Numpad, Sheet, fmtTime } from "../components/ui";
 import { errText, useApp } from "../store";
 import { uid } from "../api";
 
@@ -18,8 +18,8 @@ export default function Library() {
   }
   return (
     <div className="page">
-      <div className="page-head"><h1>{t.library.title}</h1>
-        <Field label={t.library.filter}><select className="input" value={ev} onChange={(e) => setEv(e.target.value)}><option value="">{t.library.allEvents}</option>{events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field></div>
+      <PageHead eyebrow="VẬN HÀNH SỰ KIỆN" title={t.library.title} sub="Ảnh và bản in của các phiên chụp" extra={
+        <Field label={t.library.filter}><select className="input" value={ev} onChange={(e) => setEv(e.target.value)}><option value="">{t.library.allEvents}</option>{events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></Field>} />
       {list.length === 0 && <div className="card muted">{t.library.empty}</div>}
       <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))" }}>
         {list.map((s) => {

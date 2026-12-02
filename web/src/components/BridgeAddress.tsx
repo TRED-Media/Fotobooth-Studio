@@ -2,13 +2,13 @@ import { useState } from "react";
 import { getBridgeOrigin, mixedContentProblem, normalizeBridgeInput, probeBridge, setBridgeOrigin, type ProbeResult } from "../bridge";
 import { Icon } from "./ui";
 
-const MSG: Record<ProbeResult["state"], string> = {
-  ok: "", mixed: "", unreachable: "Không kết nối được. Kiểm tra: Bridge đang chạy, cùng mạng Wi-Fi/LAN, đúng IP và cổng, tường lửa Windows cho phép (Start-Bridge.bat tự mở cổng).",
+const MSG: Record<string, string> = {
+  unreachable: "Không kết nối được. Kiểm tra: Bridge đang chạy, cùng mạng Wi-Fi/LAN, đúng IP và cổng, tường lửa Windows cho phép (Start-Bridge.bat tự mở cổng).",
   notbridge: "Địa chỉ này phản hồi nhưng không phải Fotobooth Bridge (hoặc phiên bản quá cũ).",
 };
 
 /** Đổi địa chỉ Bridge trực tiếp trong giao diện. Lưu ở trình duyệt, tải lại trang để áp dụng. */
-export default function BridgeAddress({ demo }: { demo: boolean }) {
+export default function BridgeAddress({ demo, flat }: { demo: boolean; flat?: boolean }) {
   const current = getBridgeOrigin();
   const [v, setV] = useState(current);
   const [busy, setBusy] = useState(false);
@@ -26,19 +26,24 @@ export default function BridgeAddress({ demo }: { demo: boolean }) {
   function reset() { setBridgeOrigin(""); location.reload(); }
 
   return (
-    <div className="card" style={{ display: "grid", gap: ".8rem" }}>
-      <h2 className="row" style={{ gap: ".5rem" }}><Icon name="wifi" size={20} /> Địa chỉ Bridge</h2>
-      <p className="muted small">
-        {current ? <>Đang kết nối tới <b>{current}</b>.</> : demo ? <>Chưa kết nối Bridge — đang ở <b>chế độ trình diễn</b>.</> : <>Đang dùng máy chủ đã phục vụ trang này (khuyến nghị).</>}
-        {" "}Nhập IP máy Windows chạy Bridge, ví dụ <code>192.168.1.20</code>{secure ? <> hoặc <code>https://192.168.1.20:8443</code></> : null}.
-      </p>
-      {secure && <div className="banner info small">Trang này chạy HTTPS nên chỉ kết nối được tới Bridge bật HTTPS (cổng 8443, đã cài chứng chỉ trên thiết bị này). Cách đơn giản hơn: mở trực tiếp <code>http://IP-máy-Windows:8080</code> trên iPad/iPhone/máy tính — chạy được cả khi mất Internet.</div>}
+    <div className={flat ? "" : "glass"} style={{ display: "grid", gap: ".9rem", height: flat ? undefined : "100%" }}>
+      <div className="row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
+        <span className="ico-tile"><Icon name="link" /></span>
+        <div><h2>Cấu hình địa chỉ Bridge</h2>
+          <p className="muted small">{current ? <>Đang kết nối tới <b>{current}</b>.</> : demo ? <>Chưa kết nối Bridge, đang ở <b>chế độ trình diễn</b>.</> : <>Đang dùng máy chủ đã phục vụ trang này (khuyến nghị).</>} Nhập địa chỉ Bridge để kết nối với thiết bị (máy ảnh, máy in…).</p></div>
+      </div>
+      <label className="field"><span>Địa chỉ Bridge {secure ? "(HTTPS)" : ""}</span>
+        <div style={{ position: "relative" }}>
+          <input className="input" style={{ paddingRight: 52 }} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+            aria-label="Địa chỉ Bridge" placeholder={secure ? "https://192.168.1.20:8443" : "192.168.1.20:8080"} value={v}
+            onChange={(e) => { setV(e.target.value); setRes(null); setErr(""); }} onKeyDown={(e) => e.key === "Enter" && save()} />
+          {v && <button type="button" aria-label="Xoá" onClick={() => { setV(""); setRes(null); }} style={{ position: "absolute", right: 6, top: 4, width: 44, height: 44, border: 0, background: "transparent", color: "var(--muted)", cursor: "pointer" }}><Icon name="x" size={20} /></button>}
+        </div>
+      </label>
+      <p className="muted small" style={{ marginTop: "-.5rem" }}>Ví dụ: {secure ? "https://192.168.1.20:8443" : "192.168.1.20 hoặc http://192.168.1.20:8080"}</p>
       <div className="row" style={{ flexWrap: "wrap" }}>
-        <input className="input" style={{ flex: "1 1 220px" }} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-          aria-label="Địa chỉ Bridge" placeholder={secure ? "https://192.168.1.20:8443" : "192.168.1.20:8080"} value={v}
-          onChange={(e) => { setV(e.target.value); setRes(null); setErr(""); }} onKeyDown={(e) => e.key === "Enter" && save()} />
-        <button className="btn" onClick={test} disabled={busy}>Kiểm tra</button>
-        <button className="btn btn-primary" onClick={save} disabled={busy}>Lưu &amp; kết nối</button>
+        <button className="btn" style={{ flex: "1 1 140px" }} onClick={test} disabled={busy}><Icon name="activity" size={20} /> Kiểm tra</button>
+        <button className="btn btn-primary" style={{ flex: "1.4 1 180px" }} onClick={save} disabled={busy}><Icon name="link" size={20} /> Lưu &amp; kết nối</button>
         {current && <button className="btn btn-ghost" onClick={reset} disabled={busy}>Dùng máy chủ hiện tại</button>}
       </div>
       {err && <div className="banner err" role="alert">{err}</div>}
