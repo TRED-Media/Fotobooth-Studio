@@ -3,7 +3,7 @@
 ## 1. Hai phần, hai nơi chạy
 | Phần | Chạy ở đâu | Lý do |
 |---|---|---|
-| **Web (React/Vite)** `web/` | Vercel (`https://fotobooth.vercel.app`) **và/hoặc** do chính Bridge phục vụ | Là file tĩnh |
+| **Web (React/Vite)** `web/` | Vercel (`https://fotobooth-lac.vercel.app`) **và/hoặc** do chính Bridge phục vụ | Là file tĩnh |
 | **Bridge (Python)** `bridge/` | **Máy Windows ở sự kiện** — KHÔNG deploy lên Vercel | Cần USB máy ảnh (Canon/Sony SDK), driver máy in, ổ đĩa lưu ảnh gốc; Vercel là serverless, không có các thứ đó |
 
 Bản web trên Vercel **không có Bridge nên tự chạy chế độ trình diễn** (máy ảnh/máy in mô phỏng trong trình duyệt, PIN `123456`, dữ liệu chỉ nằm trong tab). Muốn dùng thật, nhập địa chỉ Bridge trong *Đăng nhập → Kết nối Bridge* (hoặc *Cài đặt → Địa chỉ Bridge*).
@@ -40,7 +40,7 @@ Phần cứng thật:
 ## 5. Bảo mật mạng
 - **Chỉ LAN:** mặc định `FB_LAN_ONLY=1` — từ chối mọi IP không thuộc 127/8, 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10, fc00::/7. Không port-forward cổng 8080/8443 ra Internet.
 - **Xác thực:** mọi API cần token (PIN → token thiết bị; thiết bị lạ ghép bằng mã 6 số 5 phút, dùng một lần; thu hồi được). WebSocket `/api/v1/ws?t=<token>` dùng cùng token.
-- **CORS:** chỉ các Origin trong `FB_CORS_ORIGINS` (mặc định `https://fotobooth.vercel.app` + localhost dev; hỗ trợ `https://*.vercel.app`). Không bao giờ `*`. Cùng nguồn luôn được phép. WebSocket kiểm tra Origin riêng (chống CSWSH).
+- **CORS:** chỉ các Origin trong `FB_CORS_ORIGINS` (mặc định `https://fotobooth-lac.vercel.app` + localhost dev; hỗ trợ `https://*.vercel.app`). Không bao giờ `*`. Cùng nguồn luôn được phép. WebSocket kiểm tra Origin riêng (chống CSWSH).
 - **Local/Private Network Access (Chrome/Edge):** bridge trả `Access-Control-Allow-Private-Network: true` cho preflight. Lần đầu trình duyệt có thể hỏi cho phép “thiết bị trong mạng nội bộ” — chọn Cho phép.
 - **HTTPS/WSS:** chạy (quyền Admin) `tools\Enable-HTTPS.bat` → tạo CA nội bộ + chứng chỉ có SAN đúng IP/tên máy (EC P-256, ≤397 ngày vì iOS), cài CA vào Windows, lần chạy sau Bridge tự dùng HTTPS cổng 8443 (và WSS). Trên iPad/iPhone: gửi `data\tls\ca.crt` qua AirDrop/email → cài hồ sơ → *Cài đặt → Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng chỉ* → bật. Khi IP máy đổi, chạy lại script (CA được giữ, thiết bị không phải cài lại).
 

@@ -17,7 +17,7 @@ from fotobooth.netsec import is_private_host, origin_allowed, parse_origins
 from fotobooth.printing.drivers import SimulatedPrinter
 
 V = "/api/v1"
-VERCEL = "https://fotobooth.vercel.app"
+VERCEL = "https://fotobooth-lac.vercel.app"
 
 
 def test_private_host_classification():
@@ -28,11 +28,11 @@ def test_private_host_classification():
 
 
 def test_origin_matching():
-    allowed = parse_origins("https://fotobooth.vercel.app/, https://*.vercel.app ,http://localhost:5173")
+    allowed = parse_origins("https://fotobooth-lac.vercel.app/, https://*.vercel.app ,http://localhost:5173")
     assert origin_allowed(VERCEL, allowed)
     assert origin_allowed("https://fotobooth-git-x.vercel.app", allowed)
     assert not origin_allowed("https://vercel.app", allowed)          # wildcard không khớp apex
-    assert not origin_allowed("http://fotobooth.vercel.app", allowed)  # sai scheme
+    assert not origin_allowed("http://fotobooth-lac.vercel.app", allowed)  # sai scheme
     assert not origin_allowed("https://evil.com", allowed)
     assert not origin_allowed("null", allowed)
     assert not origin_allowed("https://x.com", ["*"])                  # '*' bị từ chối có chủ đích
@@ -130,7 +130,7 @@ def test_make_cert_and_real_https_server(tmp_path):
         import websockets.sync.client as wsc
         ctx = ssl.create_default_context(cafile=str(r["ca"]))
         tok = app.state.ctx.auth.guest_token("t")["token"]
-        with wsc.connect(f"wss://127.0.0.1:{port}/api/v1/ws?t={tok}", ssl=ctx, origin="https://fotobooth.vercel.app") as w:
+        with wsc.connect(f"wss://127.0.0.1:{port}/api/v1/ws?t={tok}", ssl=ctx, origin="https://fotobooth-lac.vercel.app") as w:
             import json
             assert json.loads(w.recv(timeout=5))["type"] == "hello"
     finally:

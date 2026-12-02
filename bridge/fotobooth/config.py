@@ -58,7 +58,7 @@ class Settings:
     public_base_url: str = ""        # vd http://192.168.1.20:8080 (QR); trống = tự dò IP LAN
     # --- mạng / bảo mật ---
     lan_only: bool = True            # chỉ nhận kết nối từ IP riêng (LAN/loopback); đặt 0 chỉ khi có VPN/reverse proxy tin cậy
-    cors_origins: str = "https://fotobooth.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "https://fotobooth-lac.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
     # Origin được phép gọi API từ trình duyệt (phân tách bằng dấu phẩy; hỗ trợ https://*.vercel.app). Cùng nguồn luôn được phép.
     tls_cert: str = ""               # đường dẫn server.crt (PEM) → bật HTTPS/WSS
     tls_key: str = ""                # đường dẫn server.key (PEM)
