@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+bridge/data/
+data/
+.venv/
+*.dll
+*.exe
+vendor/
+build/
+.pytest_cache/
