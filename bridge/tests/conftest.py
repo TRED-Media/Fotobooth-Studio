@@ -19,7 +19,7 @@ class Env:
 
 @pytest.fixture()
 def env(tmp_path):
-    s = load_settings({"data_dir": str(tmp_path), "web_dist": str(tmp_path / "nodist"), "print_worker": False})
+    s = load_settings({"data_dir": str(tmp_path), "web_dist": str(tmp_path / "nodist"), "print_worker": False, "lan_only": False})
     cam, prn = SimulatorCamera(capture_size=(1200, 800)), SimulatedPrinter(seconds=0)
     cam.capture_delay = 0.02
     app = create_app(s, cam, prn)

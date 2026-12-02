@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, withToken } from "../api";
 import { t } from "../i18n/vi";
 import { Icon, SimBadge, StatusDot, fmtTime, useInterval } from "../components/ui";
 import { errText, useApp } from "../store";
+import BridgeAddress from "../components/BridgeAddress";
 
 interface Job { id: string; status: string; copies: number; error: string | null; created_at: number; printer_name: string; is_test: number }
 
@@ -59,12 +60,14 @@ export default function Settings() {
           <button className="btn btn-primary" onClick={() => run(async () => setCode(await api("/auth/pairing", { body: { role } })))}>{t.settings.makeCode}</button></div>
         {code && <div className="card" style={{ background: "var(--surface-2)", display: "grid", gap: ".4rem", justifyItems: "center" }}>
           <b style={{ fontSize: "2.6rem", letterSpacing: ".3em" }}>{code.code}</b><span className="muted small">{t.settings.open}: {code.url}</span>
-          <img alt="QR" width={140} height={140} style={{ background: "#fff", borderRadius: 8, padding: 6 }} src={`/api/v1/qr.png?data=${encodeURIComponent(code.url)}&t=${encodeURIComponent(sessionStorage.getItem("fb_token") ?? "")}`} /></div>}
+          <img alt="QR" width={140} height={140} style={{ background: "#fff", borderRadius: 8, padding: 6 }} src={withToken(`/api/v1/qr.png?data=${encodeURIComponent(code.url)}`)} /></div>}
         <h3>{t.settings.devices}</h3>
         {devs.map((d) => <div key={d.id} className="row"><b>{d.name}</b><span className="badge">{(t.settings.role as any)[d.role]}</span>{d.revoked && <span className="badge bad">{t.settings.revoked}</span>}
           <span className="muted small">{t.settings.lastSeen}: {d.last_seen ? fmtTime(d.last_seen) : "—"}</span><span className="spacer" />
           {!d.revoked && <button className="btn btn-sm btn-danger" onClick={() => run(() => api(`/devices/${d.id}`, { method: "DELETE" }))}>{t.settings.revoke}</button>}</div>)}
       </section>
+
+      <BridgeAddress demo={useApp.getState().demo} />
 
       <section className="card" style={{ display: "grid", gap: ".6rem" }}><div className="row"><h2>{t.settings.diag}</h2><span className="spacer" /><button className="btn btn-sm" onClick={load}><Icon name="refresh" size={18} /> {t.settings.runDiag}</button></div>
         {diag.map((c) => <div key={c.id} className="row"><StatusDot ok={c.ok} /><b>{c.name}</b><span className="muted small">{c.detail}</span></div>)}</section>

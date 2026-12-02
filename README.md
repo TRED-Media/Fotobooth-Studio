@@ -5,6 +5,11 @@ Kiến trúc: **React PWA (tiếng Việt, touch-first)** ⇄ **Local Hardware B
 
 > Trạng thái thật của từng tính năng: xem [PROGRESS.md](PROGRESS.md). Chưa có thiết bị thật nào được xác minh (`Hardware Verified` = 0).
 
+## Production
+- **Web → Vercel** (`web/`, Vite, output `dist`): bản trình diễn trong trình duyệt, không cần Bridge. **Bridge → máy Windows tại sự kiện** (không lên Vercel).
+- **Windows:** nhấp đúp [`Start-Bridge.bat`](Start-Bridge.bat) (hoặc bộ cài `FotoboothStudio-Setup.exe`) → mở `http://<IP>:8080` trên iPad/iPhone/laptop trong LAN; chạy được khi mất Internet.
+- Cấu hình: [`.env.example`](.env.example) · Kết nối, HTTPS/WSS, CORS, offline: [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Chạy thử ngay (chế độ mô phỏng — không cần máy ảnh/máy in)
 ```bash
 cd web && npm install && npm run build          # build giao diện → web/dist
@@ -18,8 +23,8 @@ Mọi thứ hiển thị nhãn **“Chế độ mô phỏng”** khi dùng camer
 ## Phát triển
 ```bash
 cd web && npm run dev      # Vite :5173, proxy /api → :8080
-cd bridge && python -m pytest tests -q        # 39 test bridge
-cd web && npm run typecheck
+cd bridge && python -m pytest tests -q        # 51 test bridge
+cd web && npm run typecheck && npm test
 OP_PIN=<pin> NODE_PATH=$(npm root -g) node web/e2e/flow.cjs        # e2e Playwright (cần bridge đang chạy)
 OP_PIN=<pin> NODE_PATH=$(npm root -g) node web/e2e/viewports.cjs   # kiểm tra viewport + vùng chạm
 ```

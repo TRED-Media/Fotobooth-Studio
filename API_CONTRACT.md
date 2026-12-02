@@ -9,6 +9,7 @@ Lỗi: `{"error":{"code","message"(vi),"hint","retryable","correlation_id"}}`; g
 | Phiên | `POST /sessions` · `GET /sessions[/id]` · `POST /sessions/{id}/{capture,render,print,finish,cancel}` | guest+ (list: op) |
 | File | `GET /assets/{id}` (ảnh gốc: op+) | guest+ |
 | In | `GET /printers` · `PUT /printers/selected` · `GET /print-jobs` · `POST /print-jobs/{id}/{cancel,retry,resolve}` · `POST /print-queue/pause` | op |
+| Mạng | `GET /net` (public: base_url, tls) · `WS /ws?t=<token>` (hello + status 2 s/lần; Origin kiểm tra; `ping`→`pong`) · CORS/PNA preflight cho Origin trong `FB_CORS_ORIGINS` · từ chối IP ngoài LAN (403) khi `FB_LAN_ONLY=1` | public / guest+ |
 | Khác | `GET /dashboard` · `GET /diagnostics` · `GET /qr.png?data=` · `GET /health` (public) · `GET /g/{token}` gallery công khai |  |
 Mã lỗi chính: `BAD_PIN`, `RATE_LIMITED`, `CAMERA_LEASED`, `CAMERA_AF_FAILED`, `CAMERA_DISCONNECTED`, `CAPTURE_IN_PROGRESS`, `RETAKE_LIMIT`, `QUOTA_SESSION`, `QUOTA_EVENT`, `PRINT_NEEDS_CONFIRM`, `BAD_STATE`.
 Idempotency: `capture` theo `shot_index`; `print` theo `request_id` (UUID do client sinh).

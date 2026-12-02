@@ -3,16 +3,43 @@ from __future__ import annotations
 
 import json
 import os
-import secrets
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent  # bridge/
+FROZEN = bool(getattr(sys, "frozen", False))  # chạy từ bản đóng gói PyInstaller
+ROOT = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent.parent  # bridge/ hoặc thư mục giải nén
+APP_DIR = Path(sys.executable).resolve().parent if FROZEN else ROOT  # nơi đặt .env / chứng chỉ cạnh chương trình
+
+
+def default_data_dir() -> Path:
+    if FROZEN:  # bản cài: dữ liệu nằm ngoài thư mục cài đặt để nâng cấp không mất ảnh
+        base = os.environ.get("LOCALAPPDATA") or str(Path.home())
+        return Path(base) / "FotoboothStudio" / "data"
+    return ROOT / "data"
+
+
+def load_dotenv(*files: Path) -> list[Path]:
+    """Đọc file .env (KEY=VALUE, # chú thích). Biến môi trường đã có thì giữ nguyên (ưu tiên hơn file)."""
+    loaded = []
+    for f in files:
+        if not f.is_file():
+            continue
+        for line in f.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k, v = k.strip(), v.strip().strip('"').strip("'")
+            if k.startswith("FB_") and k not in os.environ:
+                os.environ[k] = v
+        loaded.append(f)
+    return loaded
 
 
 @dataclass
 class Settings:
-    data_dir: Path = field(default_factory=lambda: ROOT / "data")
+    data_dir: Path = field(default_factory=default_data_dir)
     host: str = "0.0.0.0"
     port: int = 8080
     # simulator | canon | sony
@@ -27,8 +54,14 @@ class Settings:
     token_ttl_hours: int = 24
     sim_print_seconds: float = 2.0
     print_worker: bool = True       # tắt trong test để chạy hàng đợi đồng bộ
-    web_dist: Path = field(default_factory=lambda: ROOT.parent / "web" / "dist")
+    web_dist: Path = field(default_factory=lambda: ROOT / "web_dist" if FROZEN else ROOT.parent / "web" / "dist")
     public_base_url: str = ""        # vd http://192.168.1.20:8080 (QR); trống = tự dò IP LAN
+    # --- mạng / bảo mật ---
+    lan_only: bool = True            # chỉ nhận kết nối từ IP riêng (LAN/loopback); đặt 0 chỉ khi có VPN/reverse proxy tin cậy
+    cors_origins: str = "https://fotobooth.vercel.app,http://localhost:5173,http://127.0.0.1:5173"
+    # Origin được phép gọi API từ trình duyệt (phân tách bằng dấu phẩy; hỗ trợ https://*.vercel.app). Cùng nguồn luôn được phép.
+    tls_cert: str = ""               # đường dẫn server.crt (PEM) → bật HTTPS/WSS
+    tls_key: str = ""                # đường dẫn server.key (PEM)
 
     @property
     def db_path(self) -> Path:
@@ -40,6 +73,8 @@ class Settings:
 
 
 def load_settings(overrides: dict | None = None) -> Settings:
+    if overrides is None:  # chạy thật (không phải test): nạp .env cạnh chương trình
+        load_dotenv(Path(os.environ["FB_ENV_FILE"]) if os.environ.get("FB_ENV_FILE") else APP_DIR / ".env")
     s = Settings()
     data_dir = Path(os.environ.get("FB_DATA_DIR", s.data_dir))
     s.data_dir = data_dir
@@ -68,12 +103,3 @@ def load_settings(overrides: dict | None = None) -> Settings:
     s.data_dir.mkdir(parents=True, exist_ok=True)
     s.media_dir.mkdir(parents=True, exist_ok=True)
     return s
-
-
-def ensure_operator_pin(settings: Settings) -> tuple[str, bool]:
-    """PIN vận hành lưu dạng hash trong DB; lần đầu tạo PIN ngẫu nhiên 6 số và ghi ra file cho chủ máy.
-    Trả về (pin_plain_or_empty, created)."""
-    pin = os.environ.get("FB_OPERATOR_PIN", "")
-    if pin:
-        return pin, False
-    return f"{secrets.randbelow(10**6):06d}", True

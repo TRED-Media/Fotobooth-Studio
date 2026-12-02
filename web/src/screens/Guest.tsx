@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, uid, withToken, type EventT, type Session } from "../api";
 import { useApp } from "../store";
 import { t } from "../i18n/vi";
-import { Icon, Numpad, Sheet } from "../components/ui";
+import { Icon, LiveView, Numpad, Sheet } from "../components/ui";
 
 type Phase = "idle" | "starting" | "countdown" | "shooting" | "review" | "processing" | "result" | "thanks" | "error" | "noevent";
 
@@ -128,7 +128,6 @@ export default function Guest({ testMode }: { testMode: boolean }) {
     catch (e) { setExitErr(e instanceof ApiError ? e.message : t.errors.network); }
   }
 
-  const liveSrc = withToken("/api/v1/camera/liveview.mjpg");
   const total = cfg?.shots_per_session ?? 1;
   const showLive = phase === "countdown" || phase === "shooting" || phase === "starting";
   const previews = (sess?.captures ?? []).filter((c) => c.status === "done");
@@ -160,7 +159,7 @@ export default function Guest({ testMode }: { testMode: boolean }) {
               return <div key={i} className={`shot ${c ? "done" : ""}`} style={c?.preview_asset_id ? { backgroundImage: `url(${withToken(`/api/v1/assets/${c.preview_asset_id}`)})` } : undefined} />;
             })}</div>
             <div className={`lv ${cfg?.mirror_liveview ? "mirror" : ""}`}>
-              <img src={liveSrc} alt="" />
+              <LiveView />
               {phase === "countdown" && count > 0 && <div className="countdown" aria-live="assertive"><span key={count}>{count}</span></div>}
               {phase === "shooting" && <div key={flash} className="flash" />}
             </div>

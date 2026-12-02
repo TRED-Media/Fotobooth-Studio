@@ -10,3 +10,11 @@ data/
 vendor/
 build/
 .pytest_cache/
+
+.env
+!.env.example
+*.pfx
+*.key
+*.crt
+data/tls/
+dist-installer/

@@ -3,11 +3,15 @@ import { api, ApiError } from "../api";
 import { useApp, type Role } from "../store";
 import { t } from "../i18n/vi";
 import { Icon, Numpad } from "../components/ui";
+import { DEMO_PIN } from "../demo";
+import BridgeAddress from "../components/BridgeAddress";
 
-const isHost = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
 
 export default function Login() {
   const login = useApp((s) => s.loginWithToken);
+  const demo = useApp((s) => s.demo);
+  const isHost = isLocal || demo;
   const [mode, setMode] = useState<"choose" | "operator" | "expert" | "pair">("choose");
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const deviceName = () => (/iPad/.test(navigator.userAgent) ? "iPad" : /iPhone/.test(navigator.userAgent) ? "iPhone" : /Android/.test(navigator.userAgent) ? "Android" : "Trình duyệt");
@@ -34,6 +38,7 @@ export default function Login() {
         <header style={{ textAlign: "center", display: "grid", gap: ".4rem", justifyItems: "center" }}>
           <img src="/icon.svg" width={72} height={72} alt="" />
           <h1>{t.app.name}</h1><p className="muted">{t.app.tagline}</p>
+          {demo && <div className="banner info" style={{ textAlign: "left" }}><b>Bản trình diễn trên trình duyệt.</b> Không có máy ảnh/máy in thật, dữ liệu chỉ nằm trong tab này. PIN Vận hành và Chuyên gia: <b>{DEMO_PIN}</b>.</div>}
         </header>
         {mode === "choose" && (
           <div className="card" style={{ display: "grid", gap: ".8rem" }}>
@@ -50,6 +55,12 @@ export default function Login() {
             <div className="row"><button className="btn btn-ghost" onClick={() => setMode("choose")} aria-label={t.common.back}><Icon name="back" /></button><h2>{t.login.enterPin} · {mode === "operator" ? t.login.operatorMode : t.login.expertMode}</h2></div>
             <Numpad length={6} busy={busy} error={err} onSubmit={(v) => pin(mode, v)} />
           </div>
+        )}
+        {mode === "choose" && (
+          <details open={demo || undefined} style={{ display: "grid", gap: ".6rem" }}>
+            <summary className="muted" style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>Kết nối Bridge · đổi địa chỉ máy chủ</summary>
+            <BridgeAddress demo={demo} />
+          </details>
         )}
         {mode === "pair" && (
           <div className="card" style={{ display: "grid", gap: "1rem" }}>

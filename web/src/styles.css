@@ -68,6 +68,7 @@ textarea.input { padding: .8rem 1rem; min-height: 96px; }
 .dot.bad { background: var(--danger); } .dot.warn { background: var(--warn); }
 .banner { padding: .75rem 1rem; border-radius: var(--r-md); background: #ffb45418; border: 1px solid #ffb45455; color: var(--warn); font-weight: 600; }
 .banner.err { background: #ff6b6b18; border-color: #ff6b6b55; color: var(--danger); }
+.banner.ok { background: #5fd39a18; border-color: #5fd39a55; color: var(--ok); }
 .banner.info { background: #7cb8ff18; border-color: #7cb8ff55; color: var(--info); }
 
 /* ===== Operator shell: sidebar (desktop) → rail (tablet) → bottom tabs (mobile) ===== */

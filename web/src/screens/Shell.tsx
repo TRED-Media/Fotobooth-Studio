@@ -10,6 +10,7 @@ import Frames from "./Frames";
 import Library from "./Library";
 import Settings from "./Settings";
 import { Soon } from "./Soon";
+import { useBridgeLink } from "../link";
 
 const NAV = [
   { id: "home", label: t.nav.home, icon: "home" }, { id: "events", label: t.nav.events, icon: "calendar" },
@@ -23,6 +24,7 @@ export default function Shell() {
   const page = route.split("/")[0] || "home";
   const role = useApp((s) => s.role)!;
   const logout = useApp((s) => s.logout);
+  const link = useBridgeLink();
   const [cam, setCam] = useState<CameraStatus | null>(null);
   const poll = () => api<CameraStatus>("/camera/status").then(setCam).catch(() => setCam(null));
   useEffect(() => { poll(); }, []);
@@ -37,10 +39,12 @@ export default function Shell() {
           </button>
         ))}
         <div className="grow spacer" />
+        <div className="row small muted" style={{ padding: "0 .6rem" }} title="Liên kết thời gian thực tới Bridge"><StatusDot ok={link === "live"} /> <span className="brand-name">{link === "live" ? "Bridge: trực tuyến" : link === "demo" ? "Bridge: trình diễn" : link === "connecting" ? "Bridge: đang nối…" : "Bridge: mất liên kết"}</span></div>
         <div className="row small muted" style={{ padding: "0 .6rem" }}><StatusDot ok={!!cam?.connected} /> <span className="brand-name">{cam?.connected ? t.common.connected : t.common.disconnected}</span></div>
         <button className="nav" onClick={() => { logout(); location.hash = ""; }}><Icon name="logout" /><span>{t.login.logout}</span><small>{t.settings.role[role]}</small></button>
       </nav>
       <main className="main">
+        {useApp.getState().demo && <div className="banner info" style={{ marginBottom: "1rem" }}>Bản trình diễn: dữ liệu chỉ lưu trong tab này, thiết bị là mô phỏng.</div>}
         {page === "home" && <Home go={go} />}
         {page === "events" && <Events go={go} sub={route.split("/")[1]} />}
         {page === "capture" && <CaptureStudio />}

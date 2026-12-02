@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 const bridge = process.env.FB_BRIDGE ?? "http://127.0.0.1:8080";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { host: true, port: 5173, proxy: { "/api": bridge, "/g": bridge, "/fonts": bridge } },
+  server: { host: true, port: 5173, proxy: { "/api": bridge, "/g": bridge } },
   build: { target: "es2022", sourcemap: false },
   test: { environment: "node" },
 });

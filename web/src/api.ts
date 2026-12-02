@@ -1,5 +1,20 @@
 // Client gọi bridge API v1. Token lưu sessionStorage (khách/vận hành) — không bao giờ ghi log.
+import { apiBase, getBridgeOrigin } from "./bridge";
+import { demoApi, demoAssetUrl, demoQrDataUrl, DemoErr } from "./demo";
 export const API = "/api/v1";
+
+// Chế độ trình diễn: bật khi không có bridge thật (xem demo.ts)
+export let isDemo = false;
+export async function detectDemo(): Promise<boolean> {
+  try {
+    const ctl = new AbortController(); const id = setTimeout(() => ctl.abort(), 2500);
+    // Đã cấu hình địa chỉ bridge riêng → luôn là chế độ thật (nếu mất kết nối sẽ báo lỗi, không lặng lẽ chuyển sang demo)
+    if (getBridgeOrigin()) { isDemo = false; clearTimeout(id); return false; }
+    const r = await fetch(API + "/health", { signal: ctl.signal }); clearTimeout(id);
+    isDemo = !(r.ok && (r.headers.get("content-type") ?? "").includes("json"));
+  } catch { isDemo = true; }
+  return isDemo;
+}
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public hint = "", public status = 0, public retryable = false) {
@@ -14,12 +29,24 @@ export function setToken(t: string | null) {
   token = t;
   try { t ? sessionStorage.setItem("fb_token", t) : sessionStorage.removeItem("fb_token"); } catch { /* ignore */ }
 }
-export const withToken = (url: string) => (token ? `${url}${url.includes("?") ? "&" : "?"}t=${encodeURIComponent(token)}` : url);
+export const withToken = (url: string) => {
+  if (isDemo) {
+    const a = url.match(/\/assets\/([^?]+)/); if (a) return demoAssetUrl(a[1]);
+    const q = url.match(/qr\.png\?data=([^&]+)/); if (q) return demoQrDataUrl(decodeURIComponent(q[1]));
+    return url;
+  }
+  const abs = url.startsWith("/") ? apiBase() + url : url;
+  return token ? `${abs}${abs.includes("?") ? "&" : "?"}t=${encodeURIComponent(token)}` : abs;
+};
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  if (isDemo) {
+    try { return await demoApi(path, opts.method ?? (opts.body !== undefined ? "POST" : "GET"), opts.body) as T; }
+    catch (e) { if (e instanceof DemoErr) throw new ApiError(e.code, e.message, e.hint, e.status); throw e; }
+  }
   let res: Response;
   try {
-    res = await fetch(API + path, {
+    res = await fetch(apiBase() + API + path, {
       method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
       headers: { ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,

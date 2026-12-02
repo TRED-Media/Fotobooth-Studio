@@ -3,7 +3,10 @@
 - Skill UI/UX Pro Max không có trong phiên cloud → design system tự xây; cần rà lại khi có skill.
 - Chế độ kiosk trên thiết bị vận hành giữ token vận hành trong `sessionStorage` (UI khoá bằng PIN thoát); chưa tách token khách riêng cho thiết bị đã ghép. Backend vẫn kiểm quyền từng API.
 - Gallery QR dùng URL LAN của host (`public_base_url`/IP tự dò): điện thoại khách phải cùng mạng. Chưa có đồng bộ cloud/upload queue.
-- Chưa có HTTPS/service worker → PWA iOS “thêm vào màn hình chính” hoạt động nhưng chưa offline-cache; cần chứng chỉ cho Safari khi truy cập LAN qua HTTPS.
+- Chưa có service worker → PWA iOS “thêm vào màn hình chính” hoạt động nhưng chưa offline-cache (offline vẫn chạy được vì Bridge phục vụ giao diện qua LAN).
+- HTTPS LAN: có công cụ tạo CA + chứng chỉ, đã kiểm thử bằng client Python/Chromium trên Linux; **chưa thử trên iOS/Safari thật** (cần cài và bật tin cậy `ca.crt` thủ công). Chứng chỉ phải cấp lại khi IP máy đổi.
+- Giao diện trên Vercel (HTTPS) chỉ nối được Bridge qua HTTPS (mixed content); đường khuyến nghị cho sự kiện là mở trực tiếp `http://IP:8080`. Chrome/Edge có thể hỏi quyền “Local Network Access” lần đầu.
+- Các file `.bat` và bộ cài Windows chưa chạy thử trên Windows thật (môi trường phát triển là Linux).
 - Phiên bỏ dở giữ máy ảnh tối đa 5 phút (nhân viên có nút “Giải phóng máy ảnh”).
 - Trình mô phỏng in luôn “hoàn tất”; driver Windows chỉ xác nhận “đã gửi tới máy in”.
 - Chưa có: Beauty/Color/LUT, Frame Designer kéo-thả, Screen/Workflow Builder, video, AI, Master Preset đầy đủ, thống kê CSV.

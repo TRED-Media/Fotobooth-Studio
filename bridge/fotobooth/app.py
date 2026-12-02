@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import qrcode
-from fastapi import Depends, FastAPI, Header, Query, Request, Response
+from fastapi import Depends, FastAPI, Header, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -25,6 +25,7 @@ from .config import Settings, load_settings
 from .db import Database
 from .errors import AppError, CameraError, forbidden, not_found
 from .events import EventService
+from .netsec import NetworkGuard, parse_origins
 from .printing.drivers import SimulatedPrinter, WindowsPrinter
 from .printing.print_queue import PrintQueue
 from .sessions import SessionService
@@ -155,7 +156,8 @@ class Ctx:
     def base_url(self, request: Request | None = None) -> str:
         if self.settings.public_base_url:
             return self.settings.public_base_url.rstrip("/")
-        return f"http://{lan_ip()}:{self.settings.port}"
+        scheme = "https" if self.settings.tls_cert and self.settings.tls_key else "http"
+        return f"{scheme}://{lan_ip()}:{self.settings.port}"
 
 
 def create_app(settings: Settings | None = None, camera=None, printer=None) -> FastAPI:
@@ -204,6 +206,8 @@ def create_app(settings: Settings | None = None, camera=None, printer=None) -> F
             resp.headers["Cache-Control"] = "no-store"
         return resp
 
+    app.add_middleware(NetworkGuard, lan_only=settings.lan_only, allowed_origins=parse_origins(settings.cors_origins))
+
     @app.exception_handler(AppError)
     async def app_err(request: Request, e: AppError):
         return JSONResponse(e.to_dict(getattr(request.state, "cid", "")), status_code=e.status)
@@ -236,6 +240,35 @@ def create_app(settings: Settings | None = None, camera=None, printer=None) -> F
     def health():
         return {"ok": True, "version": __version__, "api": API_VERSION, "time": time.time(),
                 "schema": ctx.db.schema_version()}
+
+    @app.get(f"{api}/net")
+    def net_info(request: Request):
+        """Thông tin kết nối để giao diện hướng dẫn người dùng (không bí mật)."""
+        return {"base_url": ctx.base_url(), "tls": bool(settings.tls_cert and settings.tls_key), "lan_only": settings.lan_only,
+                "ws": f"{api}/ws", "booth": settings.booth_name}
+
+    @app.websocket(f"{api}/ws")
+    async def ws_status(ws: WebSocket, t: str | None = None):
+        """Luồng trạng thái thời gian thực (WSS khi bật TLS). Xác thực bằng ?t=<token>; Origin do NetworkGuard kiểm tra."""
+        try:
+            pr = ctx.auth.verify(t)
+        except AppError:
+            await ws.close(code=4401)
+            return
+        await ws.accept()
+        try:
+            await ws.send_json({"type": "hello", "role": pr.role, "version": __version__, "booth": settings.booth_name})
+            while True:
+                await ws.send_json({"type": "status", "time": time.time(), "camera": ctx.camera.status(),
+                                    "print": ctx.pq.counts()})
+                try:
+                    msg = await asyncio.wait_for(ws.receive_text(), timeout=2.0)
+                    if msg == "ping":
+                        await ws.send_json({"type": "pong", "time": time.time()})
+                except asyncio.TimeoutError:
+                    pass
+        except (WebSocketDisconnect, RuntimeError):
+            return
 
     @app.post(f"{api}/auth/guest")
     def guest(body: PairCreateIn | None = None, request: Request = None):

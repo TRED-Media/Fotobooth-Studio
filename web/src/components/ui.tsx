@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApp } from "../store";
 import { t } from "../i18n/vi";
+import { isDemo, withToken } from "../api";
+import { demoLiveFrame } from "../demo";
 
 const P: Record<string, string> = {
+  wifi: "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M2 9a15 15 0 0 1 20 0",
   home: "M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
   calendar: "M7 2v3M17 2v3M3 8h18M5 5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
   camera: "M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
@@ -128,3 +131,17 @@ export function useRoute(): [string, (r: string) => void] {
 }
 
 export function fmtTime(ts: number) { return new Date(ts * 1000).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }); }
+
+/** Xem trực tiếp: MJPEG từ bridge, hoặc canvas mô phỏng khi chạy bản trình diễn. */
+export function LiveView({ alt = "" }: { alt?: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!isDemo) return;
+    let raf = 0, last = 0;
+    const loop = (ts: number) => { if (ts - last > 66 && ref.current) { demoLiveFrame(ref.current); last = ts; } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  if (isDemo) return <canvas ref={ref} width={960} height={640} role="img" aria-label={alt} style={{ width: "100%", height: "100%", objectFit: "contain" }} />;
+  return <img src={withToken("/api/v1/camera/liveview.mjpg")} alt={alt} />;
+}

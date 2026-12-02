@@ -5,7 +5,7 @@ Trạng thái: `Implemented` · `Simulator Verified` · `Hardware Verified` · `
 
 | Tính năng | Trạng thái | Kiểm thử đã chạy |
 |---|---|---|
-| Bridge API v1, SQLite + migration, lỗi có cấu trúc, correlation ID | Simulator Verified | 39 pytest |
+| Bridge API v1, SQLite + migration, lỗi có cấu trúc, correlation ID | Simulator Verified | 51 pytest |
 | Auth: PIN (PBKDF2), ghép nối 6 số, token, thu hồi, rate limit, guest chỉ loopback | Simulator Verified | pytest |
 | Sự kiện: tạo/sửa/nhân bản/kích hoạt/lưu trữ/import-export, snapshot cấu hình | Simulator Verified | pytest + e2e |
 | Setup Wizard 5 bước | Implemented | e2e Playwright |
@@ -20,7 +20,12 @@ Trạng thái: `Implemented` · `Simulator Verified` · `Hardware Verified` · `
 | Giao diện khách (kiosk), vận hành, sự kiện, thư viện, cài đặt, chụp & quay (xem trực tiếp) | Simulator Verified | e2e + 30 kiểm tra viewport |
 | Làm đẹp / màu ảnh / LUT, thiết kế khung kéo-thả, Screen Designer, Workflow Builder | Pending | — |
 | Quay video, AI Studio | Pending (Blocked: cần provider/API key + phần cứng) | — |
-| iOS thật / Safari, PWA offline service worker, HTTPS LAN | Pending | — |
+| Mạng: CORS allowlist, Private Network Access, chỉ-LAN, WebSocket trạng thái, HTTPS/WSS (CA nội bộ + `make_cert`) | Simulator Verified | pytest, gồm server uvicorn TLS thật + WSS; trình duyệt thật cross-origin (Playwright) |
+| Giao diện đổi địa chỉ Bridge, cảnh báo mixed content, chỉ báo liên kết thời gian thực | Simulator Verified | vitest + Playwright |
+| Web trên Vercel (SPA rewrite, build sạch `npm ci`), chế độ trình diễn trong trình duyệt | Simulator Verified (xem mục Deploy) | build + e2e |
+| `Start-Bridge.bat`, `Enable-HTTPS.bat`, `Open-Firewall.bat` | **Implemented — Pending Windows Verification** (viết cho cmd.exe, chưa chạy trên Windows) | — |
+| Bộ cài Windows (PyInstaller + Inno Setup) | **Implemented — Pending Windows Build**. PyInstaller đã build và chạy thử trên Linux (UI, API, `--make-cert`); `.iss` chưa biên dịch; có workflow GitHub Actions `windows-installer` | smoke Linux |
+| iOS thật / Safari, PWA offline service worker | Pending | — |
 | Stress 100 phiên, soak, benchmark | Pending | — |
 
 ## Bước tiếp theo

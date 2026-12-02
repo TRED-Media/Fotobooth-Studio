@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, withToken, type CameraStatus } from "../api";
+import { api, type CameraStatus } from "../api";
 import { t } from "../i18n/vi";
-import { Field, SimBadge, StatusDot, useInterval } from "../components/ui";
+import { Field, LiveView, SimBadge, StatusDot, useInterval } from "../components/ui";
 import { errText, useApp } from "../store";
 
 export default function CaptureStudio() {
@@ -24,7 +24,7 @@ export default function CaptureStudio() {
       <div style={{ display: "grid", gap: "1rem", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,420px),1fr))", alignItems: "start" }}>
         <section className="card" style={{ display: "grid", gap: ".8rem" }}>
           <div className="row"><h2>{t.capture.live}</h2><span className="spacer" /><button className="btn btn-sm" onClick={() => setMirror(!mirror)} aria-pressed={mirror}>{t.events.mirror}</button></div>
-          <div className={`lv ${mirror ? "mirror" : ""}`} style={{ aspectRatio: "3/2", height: "auto" }}>{st?.connected ? <img src={withToken("/api/v1/camera/liveview.mjpg")} alt={t.capture.live} /> : <span className="muted">{t.capture.noLive}</span>}</div>
+          <div className={`lv ${mirror ? "mirror" : ""}`} style={{ aspectRatio: "3/2", height: "auto" }}>{st?.connected ? <LiveView alt={t.capture.live} /> : <span className="muted">{t.capture.noLive}</span>}</div>
           <p className="muted small">{t.capture.videoNA}</p>
         </section>
         <section className="card" style={{ display: "grid", gap: ".8rem" }}>
